@@ -3,6 +3,8 @@ dist / media
 node_modules
 .DS_Store
 .env
+.env*
+!.env.example
 .next
 next-env.d.ts
 .vercel
@@ -24,3 +26,6 @@ node_modules/
 # Local uploads (production uses Supabase Storage)
 public/documents/
 *.tsbuildinfo
+
+# Private project brief for Claude (keep off the public repo)
+CLAUDE.md
