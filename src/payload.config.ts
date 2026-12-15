@@ -73,8 +73,11 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
-    // Schema changes are applied automatically in local dev. Production uses
-    // migrations in src/migrations (see README "Changing the content model").
+    // Schema changes sync automatically in dev ONLY when the database is on this
+    // machine (Docker). A shared database such as Supabase changes only through
+    // migrations in src/migrations (see README "Changing the content model");
+    // pushing to it would make `payload migrate` on deploy stop at a prompt.
+    push: /@(localhost|127\.0\.0\.1)(:|\/)/.test(process.env.DATABASE_URL || ''),
     migrationDir: path.resolve(dirname, 'migrations'),
   }),
   // Order here = order in the admin sidebar within each group

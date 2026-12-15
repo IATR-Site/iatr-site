@@ -77,7 +77,7 @@ Globals (single-instance settings) live in `src/globals/`, `src/Header/` and `sr
 
 ### Changing the content model (migrations)
 
-Locally, Payload syncs schema changes to your dev database automatically. **Production only changes through migrations**:
+With a local Docker database, Payload syncs schema changes automatically while `pnpm dev` runs. **Supabase (any shared or production database) only changes through migrations** — automatic sync is switched off whenever `DATABASE_URL` isn't `localhost`/`127.0.0.1`:
 
 ```bash
 # 1. Edit a collection in src/collections/...
