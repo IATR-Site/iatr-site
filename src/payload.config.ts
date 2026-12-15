@@ -12,6 +12,8 @@ import { Users } from './collections/Users'
 import { Committees } from './collections/Committees'
 import { Documents } from './collections/Documents'
 import { Events } from './collections/Events'
+import { Members } from './collections/Members'
+import { MembershipTiers } from './collections/MembershipTiers'
 import { People } from './collections/People'
 import { Reports } from './collections/Reports'
 import { ScholarshipApplications } from './collections/ScholarshipApplications'
@@ -91,6 +93,9 @@ export default buildConfig({
     // Organization
     People,
     Committees,
+    // Membership
+    Members,
+    MembershipTiers,
     // Submissions
     ScholarshipApplications,
     // Files

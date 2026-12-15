@@ -26,6 +26,10 @@ const BeforeDashboard: React.FC = () => {
           <strong>Post a conference video:</strong> Content → Videos → paste the YouTube link.
         </li>
         <li>
+          <strong>Add or update a member:</strong> Membership → Members. To download the member list
+          as a spreadsheet, open the ⋯ menu above the list and choose Export.
+        </li>
+        <li>
           <strong>Review scholarship applications:</strong> Submissions → Scholarship Applications.
           Change the Status as you review.
         </li>

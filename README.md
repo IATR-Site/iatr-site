@@ -19,6 +19,8 @@ Log in at **`https://<site>/admin`**. The dashboard lists the common tasks. In s
 
 - **Content → Reports / Events / Press & News / Videos / Pages**: create, edit and publish.
 - **Organization → People / Committees**: leadership, advisory board, committee chairs and speakers.
+- **Membership → Members**: every member, with tier, status, year joined and dues paid-through date. Search by name, agency, email or city. Use the **⋯** menu above the list to **Export** a spreadsheet (CSV/JSON) or, for Admins, **Import** one.
+- **Membership → Membership Tiers**: tier names and yearly dues.
 - **Submissions → Scholarship Applications**: review applications and set their status.
 - **Submissions → Forms / Form Submissions**: simple forms (Contact, Hackathon sign-up) that staff can build themselves.
 - **Settings → Site Settings**: announcement bar, contact info and social links.
@@ -29,8 +31,8 @@ Use **Save Draft** and **Preview**, then **Publish**. Every save is kept under *
 
 | Role | Can do |
 | --- | --- |
-| **Admin** | Everything, including adding/removing staff accounts and deleting submissions |
-| **Editor** | Edit and publish all content; view and update submissions; edit their own account |
+| **Admin** | Everything, including adding/removing staff accounts, deleting submissions and members, and importing member spreadsheets |
+| **Editor** | Edit and publish all content; view and update submissions and members; export lists; edit their own account |
 
 The first account ever created becomes an Admin automatically.
 
@@ -66,12 +68,16 @@ Each collection is a file in `src/collections/`:
 | Videos | `Videos.ts` | YouTube link; video ID extracted automatically. Replaces the per-year video pages |
 | People | `People.ts` | One record per person, reused for leadership, board, chairs and speakers |
 | Committees | `Committees.ts` | Linked to People as chairs |
+| Members | `Members.ts` | Private (staff only). Tier, status, year joined, dues paid through, contact, location, LinkedIn, headshot. Export/Import via `@payloadcms/plugin-import-export` (configured in `src/plugins/index.ts`) |
+| Membership Tiers | `MembershipTiers.ts` | Tier names and annual dues; public read (shown on the Membership page) |
 | Scholarship Applications | `ScholarshipApplications.ts` | Private; status workflow for review |
 | Images / Documents | `Media.ts`, `Documents.ts` | Uploads; stored in Supabase Storage in production |
 | Topics | `Categories.ts` | Shared tags for filtering reports, videos and press |
 | Staff Accounts | `Users/` | Admin / Editor roles |
 
 Globals (single-instance settings) live in `src/globals/`, `src/Header/` and `src/Footer/`.
+
+**Database security (Supabase):** every table in the `public` schema has row-level security turned on (migration `20261215_235500_enable_rls`), and a database event trigger turns it on for tables created later. This blocks Supabase's own auto-generated Data API, so data is only reachable through Payload, which connects as the table owner and is unaffected.
 
 **Public form submissions** (e.g. scholarship applications) must be created **server-side** through a Next.js server action using Payload's Local API. The REST/GraphQL `create` endpoints for private collections are closed to anonymous visitors on purpose.
 

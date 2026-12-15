@@ -10,8 +10,45 @@ import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/
 import { searchFields } from '@/search/fieldOverrides'
 import { beforeSyncWithSearch } from '@/search/beforeSync'
 
+import { importExportPlugin } from '@payloadcms/plugin-import-export'
+import type { CollectionConfig, Field } from 'payload'
+
+import { isAdmin } from '@/access/roles'
+import { resolveTierNamesOnImport } from '@/collections/Members'
 import { Page, Post } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
+
+/** Export straight to a download; don't keep a saved copy of the file. */
+const inMemoryExport = { disableJobsQueue: true, disableSave: true } as const
+
+/** Keep export/import files out of the local disk (read-only on Vercel anyway). */
+const withoutFileStorage = (collection: CollectionConfig): CollectionConfig => ({
+  ...collection,
+  upload: {
+    ...(typeof collection.upload === 'object' ? collection.upload : {}),
+    disableLocalStorage: true,
+  },
+})
+
+/**
+ * The Export panel's Limit normally copies the list's page size (e.g. 10), so
+ * staff could download only the first page without noticing. Drop that pre-fill
+ * so Limit starts empty, which means "every record".
+ */
+const exportEverythingByDefault = (fields: Field[]): Field[] =>
+  fields.map((field) => {
+    if ('fields' in field && Array.isArray(field.fields)) {
+      return { ...field, fields: exportEverythingByDefault(field.fields) } as Field
+    }
+    if ('name' in field && field.name === 'limit') {
+      const { components: _prefillFromList, ...admin } = field.admin ?? {}
+      return {
+        ...field,
+        admin: { ...admin, description: 'Leave blank to export every record.' },
+      } as Field
+    }
+    return field
+  })
 
 const generateTitle: GenerateTitle<Post | Page> = ({ doc }) => {
   return doc?.title
@@ -103,5 +140,29 @@ export const plugins: Plugin[] = [
         return [...defaultFields, ...searchFields]
       },
     },
+  }),
+  // Adds Export (CSV/JSON download) and Import to the ⋯ menu of these admin lists.
+  // Runs immediately instead of on a background job queue (this site has no job
+  // runner), and files are processed in memory, never written to disk or to the
+  // public uploads bucket, because member lists contain personal data.
+  importExportPlugin({
+    collections: [
+      {
+        slug: 'members',
+        export: inMemoryExport,
+        import: { disableJobsQueue: true, hooks: { before: resolveTierNamesOnImport } },
+      },
+      { slug: 'form-submissions', export: inMemoryExport, import: false },
+      { slug: 'scholarship-applications', export: inMemoryExport, import: false },
+    ],
+    overrideExportCollection: ({ collection }) => ({
+      ...withoutFileStorage(collection),
+      fields: exportEverythingByDefault(collection.fields),
+    }),
+    overrideImportCollection: ({ collection }) => ({
+      ...withoutFileStorage(collection),
+      // Bulk imports can overwrite many records at once, so only Admins can run them.
+      access: { ...collection.access, create: isAdmin },
+    }),
   }),
 ]
