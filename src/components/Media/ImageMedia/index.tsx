@@ -70,9 +70,10 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
     height = fullHeight!
     alt = altFromResource || ''
 
-    const cacheTag = resource.updatedAt
-
-    src = getMediaUrl(url, cacheTag)
+    // No `?updatedAt` cache tag: Vercel's image optimizer rejects local image URLs that
+    // carry a query string (400 INVALID_IMAGE_OPTIMIZE_REQUEST). Payload gives every
+    // upload a unique filename, so a replaced image already gets a new URL.
+    src = getMediaUrl(url)
   }
 
   const loading = loadingFromProps || (!priority ? 'lazy' : undefined)
