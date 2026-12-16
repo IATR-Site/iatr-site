@@ -39,8 +39,8 @@
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 90rem;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-franklin), 'Franklin Gothic Book', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: var(--font-franklin), 'Franklin Gothic Medium', 'Helvetica Neue', Arial, sans-serif;
 
   --color-navy-950: #04152e;
   --color-navy-900: #0a2550;

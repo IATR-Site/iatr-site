@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 
 import { cn } from '@/utilities/ui'
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
+import { Libre_Franklin } from 'next/font/google'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
@@ -14,11 +14,13 @@ import { draftMode } from 'next/headers'
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  variable: '--font-jakarta',
-  weight: ['500', '600', '700', '800'],
+// Libre Franklin: open-licence revival of Franklin Gothic, used for all text and headings.
+// (Self-hosted by next/font; no requests go to Google.) To use the licensed ITC Franklin
+// Gothic instead, load it with next/font/local into the same --font-franklin variable.
+const franklin = Libre_Franklin({
+  subsets: ['latin', 'latin-ext'],
+  style: ['normal', 'italic'],
+  variable: '--font-franklin',
   display: 'swap',
 })
 
@@ -26,7 +28,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { isEnabled } = await draftMode()
 
   return (
-    <html className={cn(inter.variable, jakarta.variable)} data-theme="light" lang="en">
+    <html className={cn(franklin.variable)} data-theme="light" lang="en">
       <body>
         <Providers>
           <AdminBar
