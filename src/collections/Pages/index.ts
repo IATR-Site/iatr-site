@@ -7,6 +7,13 @@ import { CallToAction } from '../../blocks/CallToAction/config'
 import { Content } from '../../blocks/Content/config'
 import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
+import { EventSpotlight } from '../../blocks/EventSpotlight/config'
+import { FeatureGrid } from '../../blocks/FeatureGrid/config'
+import { LatestUpdates } from '../../blocks/LatestUpdates/config'
+import { MembershipTiersBlock } from '../../blocks/MembershipTiers/config'
+import { CommitteesList, PeopleGrid } from '../../blocks/PeopleGrid/config'
+import { SplitIntro } from '../../blocks/SplitIntro/config'
+import { Stats } from '../../blocks/Stats/config'
 import { hero } from '@/heros/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -73,7 +80,21 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [CallToAction, Content, MediaBlock, Archive, FormBlock],
+              blocks: [
+                SplitIntro,
+                Stats,
+                FeatureGrid,
+                EventSpotlight,
+                LatestUpdates,
+                MembershipTiersBlock,
+                PeopleGrid,
+                CommitteesList,
+                Content,
+                MediaBlock,
+                CallToAction,
+                FormBlock,
+                Archive,
+              ],
               required: true,
               admin: {
                 initCollapsed: true,

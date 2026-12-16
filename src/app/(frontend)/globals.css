@@ -3,24 +3,14 @@
 
 @config '../../../tailwind.config.mjs';
 
+/* Light theme only. Keep `dark:` utilities (used by template UI components) tied to an
+   attribute the site never sets, so a visitor's OS dark mode can't half-restyle pages. */
 @custom-variant dark (&:is([data-theme='dark'] *));
 @custom-variant sm (@media (width >= theme(--breakpoint-sm)));
 @custom-variant md (@media (width >= theme(--breakpoint-md)));
 @custom-variant lg (@media (width >= theme(--breakpoint-lg)));
 @custom-variant xl (@media (width >= theme(--breakpoint-xl)));
 @custom-variant 2xl (@media (width >= theme(--breakpoint-2xl)));
-
-@layer base {
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-weight: unset;
-    font-size: unset;
-  }
-}
 
 @plugin "@tailwindcss/typography";
 
@@ -37,14 +27,46 @@
 @source inline("border-warning");
 @source inline("bg-warning/30");
 
+/* ------------------------------------------------------------------
+   IATR design tokens
+   Brand: navy (authority, regulators) + the gold of the IATR road-swoosh
+   logo. Light theme only — this is an institutional site.
+   ------------------------------------------------------------------ */
 @theme {
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
-  --breakpoint-2xl: 86rem;
-  --font-mono: var(--font-geist-mono);
-  --font-sans: var(--font-geist-sans);
+  --breakpoint-2xl: 90rem;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy-950: #04152e;
+  --color-navy-900: #0a2550;
+  --color-navy-800: #0f3468;
+  --color-navy-700: #1b4a8c;
+  --color-navy-600: #2d62ad;
+  --color-navy-200: #c9d6ea;
+  --color-navy-100: #e6edf7;
+  --color-navy-50: #f2f6fb;
+
+  /* gold-500 is sampled from the IATR logo's road swoosh. */
+  --color-gold-300: #fbea94;
+  --color-gold-400: #f8de5c;
+  --color-gold-500: #f4d229;
+  --color-gold-600: #dcb80c;
+  --color-gold-700: #9a7f00;
+
+  --color-ember-500: #f08a1c;
+
+  --color-ink: #0b1b33;
+  --color-slate: #4a5872;
+  --color-mist: #f3f6fa;
+  --color-line: #dce3ed;
+
+  --shadow-card: 0 1px 2px rgb(10 37 80 / 0.04), 0 8px 24px -12px rgb(10 37 80 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(10 37 80 / 0.06), 0 24px 48px -20px rgb(10 37 80 / 0.35);
 }
 
 @layer utilities {
@@ -84,83 +106,71 @@
       max-width: var(--breakpoint-2xl);
     }
   }
+
+  /* Small uppercase label above headings ("SAVE THE DATE", "REPORT"). */
+  .eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Short gold rule used under section headings, echoing the logo's road line. */
+  .gold-rule {
+    display: block;
+    width: 3.5rem;
+    height: 0.25rem;
+    border-radius: 9999px;
+    background: var(--color-gold-500);
+  }
+
+  /* Navy gradient with a faint grid, used for heroes and feature bands. */
+  .bg-navy-gradient {
+    background-color: var(--color-navy-900);
+    background-image:
+      radial-gradient(60rem 30rem at 85% -10%, rgb(45 98 173 / 0.55), transparent 70%),
+      radial-gradient(40rem 24rem at 0% 110%, rgb(245 190 11 / 0.14), transparent 70%),
+      linear-gradient(160deg, var(--color-navy-900) 0%, var(--color-navy-950) 100%);
+  }
+
+  .bg-grid-faint {
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
 }
 
 :root {
-  --background: oklch(100% 0 0deg);
-  --foreground: oklch(14.5% 0 0deg);
-  --card: oklch(96.5% 0.005 265deg);
-  --card-foreground: oklch(14.5% 0 0deg);
-  --popover: oklch(100% 0 0deg);
-  --popover-foreground: oklch(14.5% 0 0deg);
-  --primary: oklch(20.5% 0 0deg);
-  --primary-foreground: oklch(98.5% 0 0deg);
-  --secondary: oklch(97% 0 0deg);
-  --secondary-foreground: oklch(20.5% 0 0deg);
-  --muted: oklch(97% 0 0deg);
-  --muted-foreground: oklch(55.6% 0 0deg);
-  --accent: oklch(97% 0 0deg);
-  --accent-foreground: oklch(20.5% 0 0deg);
+  --background: #ffffff;
+  --foreground: var(--color-ink);
+  --card: #ffffff;
+  --card-foreground: var(--color-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-navy-900);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-gold-500);
+  --secondary-foreground: var(--color-navy-950);
+  --muted: var(--color-mist);
+  --muted-foreground: var(--color-slate);
+  --accent: var(--color-navy-50);
+  --accent-foreground: var(--color-navy-900);
   --destructive: oklch(57.7% 0.245 27.325deg);
   --destructive-foreground: oklch(57.7% 0.245 27.325deg);
-  --border: oklch(92.2% 0 0deg);
-  --input: oklch(92.2% 0 0deg);
-  --ring: oklch(70.8% 0 0deg);
-  --chart-1: oklch(64.6% 0.222 41.116deg);
-  --chart-2: oklch(60% 0.118 184.704deg);
-  --chart-3: oklch(39.8% 0.07 227.392deg);
-  --chart-4: oklch(82.8% 0.189 84.429deg);
-  --chart-5: oklch(76.9% 0.188 70.08deg);
-  --radius: 0.625rem;
-  --sidebar: oklch(98.5% 0 0deg);
-  --sidebar-foreground: oklch(14.5% 0 0deg);
-  --sidebar-primary: oklch(20.5% 0 0deg);
-  --sidebar-primary-foreground: oklch(98.5% 0 0deg);
-  --sidebar-accent: oklch(97% 0 0deg);
-  --sidebar-accent-foreground: oklch(20.5% 0 0deg);
-  --sidebar-border: oklch(92.2% 0 0deg);
-  --sidebar-ring: oklch(70.8% 0 0deg);
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-navy-600);
+  --radius: 0.75rem;
   --success: oklch(78% 0.08 200deg);
   --warning: oklch(89% 0.1 75deg);
   --error: oklch(75% 0.15 25deg);
-}
-
-[data-theme='dark'] {
-  --background: oklch(14.5% 0 0deg);
-  --foreground: oklch(98.5% 0 0deg);
-  --card: oklch(17% 0 0deg);
-  --card-foreground: oklch(98.5% 0 0deg);
-  --popover: oklch(14.5% 0 0deg);
-  --popover-foreground: oklch(98.5% 0 0deg);
-  --primary: oklch(98.5% 0 0deg);
-  --primary-foreground: oklch(20.5% 0 0deg);
-  --secondary: oklch(26.9% 0 0deg);
-  --secondary-foreground: oklch(98.5% 0 0deg);
-  --muted: oklch(26.9% 0 0deg);
-  --muted-foreground: oklch(70.8% 0 0deg);
-  --accent: oklch(26.9% 0 0deg);
-  --accent-foreground: oklch(98.5% 0 0deg);
-  --destructive: oklch(39.6% 0.141 25.723deg);
-  --destructive-foreground: oklch(63.7% 0.237 25.331deg);
-  --border: oklch(26.9% 0 0deg);
-  --input: oklch(26.9% 0 0deg);
-  --ring: oklch(43.9% 0 0deg);
-  --chart-1: oklch(48.8% 0.243 264.376deg);
-  --chart-2: oklch(69.6% 0.17 162.48deg);
-  --chart-3: oklch(76.9% 0.188 70.08deg);
-  --chart-4: oklch(62.7% 0.265 303.9deg);
-  --chart-5: oklch(64.5% 0.246 16.439deg);
-  --sidebar: oklch(20.5% 0 0deg);
-  --sidebar-foreground: oklch(98.5% 0 0deg);
-  --sidebar-primary: oklch(48.8% 0.243 264.376deg);
-  --sidebar-primary-foreground: oklch(98.5% 0 0deg);
-  --sidebar-accent: oklch(26.9% 0 0deg);
-  --sidebar-accent-foreground: oklch(98.5% 0 0deg);
-  --sidebar-border: oklch(26.9% 0 0deg);
-  --sidebar-ring: oklch(43.9% 0 0deg);
-  --success: oklch(28% 0.1 200deg);
-  --warning: oklch(35% 0.08 70deg);
-  --error: oklch(45% 0.1 25deg);
+  --text: var(--color-ink);
 }
 
 @theme inline {
@@ -183,23 +193,11 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-2xl: calc(var(--radius) + 10px);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-error: var(--error);
@@ -209,16 +207,36 @@
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground min-h-[100vh] flex flex-col;
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-}
 
-html {
-  opacity: 0;
-}
+  body {
+    @apply bg-background text-foreground min-h-[100vh] flex flex-col font-sans;
+  }
 
-html[data-theme='dark'],
-html[data-theme='light'] {
-  opacity: initial;
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    font-weight: unset;
+    font-size: unset;
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background: var(--color-gold-300);
+    color: var(--color-navy-950);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-gold-500);
+    outline-offset: 2px;
+  }
 }

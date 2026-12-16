@@ -2,45 +2,37 @@ import React from 'react'
 
 import type { Page } from '@/payload-types'
 
-import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
 
-export const MediumImpactHero: React.FC<Page['hero']> = ({ links, media, richText }) => {
-  return (
-    <div className="">
-      <div className="container mb-8">
-        {richText && <RichText className="mb-6" data={richText} enableGutter={false} />}
+import { HeroLinks, RoadLine } from '../HeroLinks'
 
-        {Array.isArray(links) && links.length > 0 && (
-          <ul className="flex gap-4">
-            {links.map(({ link }, i) => {
-              return (
-                <li key={i}>
-                  <CMSLink {...link} />
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
-      <div className="container ">
-        {media && typeof media === 'object' && (
-          <div>
-            <Media
-              className="-mx-4 md:-mx-8 2xl:-mx-16"
-              imgClassName=""
-              priority
-              resource={media}
+/** Inner page header: navy band with title/intro on the left and a photo on the right. */
+export const MediumImpactHero: React.FC<Page['hero']> = ({ eyebrow, links, media, richText }) => {
+  return (
+    <section className="bg-navy-gradient relative isolate overflow-hidden text-white">
+      <RoadLine className="absolute -right-32 -top-24 -z-10 h-[150%] w-auto text-gold-500/15" />
+      <div className="container grid items-center gap-10 py-14 md:py-20 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          {eyebrow && <p className="eyebrow text-gold-400">{eyebrow}</p>}
+          {richText && (
+            <RichText
+              className="mt-4 [&_h1]:text-balance [&_h1]:font-display [&_h1]:text-4xl [&_h1]:font-extrabold [&_h1]:leading-[1.1] [&_h1]:tracking-tight [&_h1]:text-white md:[&_h1]:text-5xl [&_p]:mt-5 [&_p]:max-w-2xl [&_p]:text-lg [&_p]:leading-relaxed [&_p]:text-white/80"
+              data={richText}
+              enableGutter={false}
+              enableProse={false}
             />
-            {media?.caption && (
-              <div className="mt-3">
-                <RichText data={media.caption} enableGutter={false} />
-              </div>
-            )}
+          )}
+          <HeroLinks className="mt-8" links={links} />
+        </div>
+        {media && typeof media === 'object' && (
+          <div className="lg:col-span-5">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-lift ring-1 ring-white/15">
+              <Media fill imgClassName="object-cover" priority resource={media} size="(min-width: 1024px) 480px, 100vw" />
+            </div>
           </div>
         )}
       </div>
-    </div>
+    </section>
   )
 }

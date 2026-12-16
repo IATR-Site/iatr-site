@@ -114,6 +114,9 @@ export default buildConfig({
     // locally under /public, which is fine for local development.
     s3Storage({
       enabled: Boolean(process.env.S3_BUCKET),
+      // Keep the storage fields (e.g. `prefix`) in the schema even when storage is off locally,
+      // so migrations generated on a laptop match the production database.
+      alwaysInsertFields: true,
       collections: {
         media: { prefix: 'media' },
         documents: { prefix: 'documents' },

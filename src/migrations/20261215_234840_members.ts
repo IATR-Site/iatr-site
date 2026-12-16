@@ -147,7 +147,13 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
     },
   ]
   for (const tier of startingTiers) {
-    await payload.create({ collection: 'membership-tiers', data: { ...tier, isActive: true }, req })
+    await payload.create({
+      collection: 'membership-tiers',
+      data: { ...tier, isActive: true },
+      req,
+      // Migrations run outside Next.js, where page revalidation isn't available.
+      context: { disableRevalidate: true },
+    })
   }
 }
 

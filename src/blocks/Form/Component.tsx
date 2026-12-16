@@ -118,7 +118,7 @@ export const FormBlock: React.FC<
       {enableIntro && introContent && !hasSubmitted && (
         <RichText className="mb-8 lg:mb-12" data={introContent} enableGutter={false} />
       )}
-      <div className="p-4 lg:p-6 border border-border rounded-[0.8rem]">
+      <div className="rounded-2xl border border-line bg-white p-6 shadow-card md:p-8">
         <FormProvider {...formMethods}>
           {!isLoading && hasSubmitted && confirmationType === 'message' && (
             <RichText data={confirmationMessage} />
@@ -127,15 +127,17 @@ export const FormBlock: React.FC<
           {error && <div>{`${error.status || '500'}: ${error.message || ''}`}</div>}
           {!hasSubmitted && (
             <form id={formID} onSubmit={handleSubmit(onSubmit)}>
-              <div className="mb-4 last:mb-0">
+              {/* Fields set to 50% width sit side by side on wider screens. */}
+              <div className="mb-8 grid gap-x-5 gap-y-6 sm:grid-cols-2">
                 {formFromProps &&
                   formFromProps.fields &&
                   formFromProps.fields?.map((field, index) => {
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     const Field: React.FC<any> = fields?.[field.blockType as keyof typeof fields]
                     if (Field) {
+                      const half = 'width' in field && typeof field.width === 'number' && field.width <= 50
                       return (
-                        <div className="mb-6 last:mb-0" key={index}>
+                        <div className={half ? '' : 'sm:col-span-2'} key={index}>
                           <Field
                             form={formFromProps}
                             {...field}
@@ -143,6 +145,7 @@ export const FormBlock: React.FC<
                             control={control}
                             errors={errors}
                             register={register}
+                            width={undefined}
                           />
                         </div>
                       )
@@ -151,7 +154,7 @@ export const FormBlock: React.FC<
                   })}
               </div>
 
-              <Button form={formID} type="submit" variant="default">
+              <Button form={formID} size="lg" type="submit" variant="default">
                 {submitButtonLabel}
               </Button>
             </form>

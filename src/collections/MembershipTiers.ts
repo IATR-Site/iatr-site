@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
 import { isAdmin } from '../access/roles'
+import { revalidateCollection, revalidateCollectionDelete } from '../hooks/revalidateCollection'
 
 /**
  * Membership levels and their annual dues (e.g. Regulatory $1,000/yr,
@@ -27,6 +28,11 @@ export const MembershipTiers: CollectionConfig<'membership-tiers'> = {
     description: 'Membership levels and their yearly dues. Changing a price here does not change what existing members already paid.',
   },
   defaultSort: 'sortOrder',
+  hooks: {
+    // Prices appear in the "Membership tiers" block on public pages.
+    afterChange: [revalidateCollection('/membership')],
+    afterDelete: [revalidateCollectionDelete('/membership')],
+  },
   fields: [
     {
       type: 'row',

@@ -6,23 +6,25 @@ import { type VariantProps, cva } from 'class-variance-authority'
 import * as React from 'react'
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,box-shadow] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 ring-ring/10 dark:ring-ring/20 dark:outline-ring/40 outline-ring/50 focus-visible:ring-4 focus-visible:outline-1 aria-invalid:focus-visible:ring-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-display text-sm font-semibold tracking-[0.01em] transition-[color,background-color,border-color,box-shadow,transform] duration-200 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 active:translate-y-px",
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90',
+        default: 'bg-navy-900 text-white shadow-sm hover:bg-navy-800',
+        gold: 'bg-gold-500 text-navy-950 shadow-sm hover:bg-gold-400',
         destructive: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90',
-        outline:
-          'border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground',
-        secondary: 'bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
-        link: 'text-primary underline-offset-4 hover:underline',
+        outline: 'border border-navy-200 bg-white text-navy-900 hover:border-navy-700 hover:bg-navy-50',
+        outlineLight: 'border border-white/35 text-white hover:border-white hover:bg-white/10',
+        light: 'bg-white text-navy-900 shadow-sm hover:bg-navy-50',
+        secondary: 'bg-secondary text-secondary-foreground shadow-xs hover:bg-gold-400',
+        ghost: 'text-navy-900 hover:bg-navy-50',
+        link: 'text-navy-700 underline-offset-4 hover:underline',
       },
       size: {
         clear: '',
-        default: 'h-10 px-4 py-2 has-[>svg]:px-3',
-        sm: 'h-9 rounded-md px-3 has-[>svg]:px-2.5',
-        lg: 'h-11 rounded-md px-8 has-[>svg]:px-4',
+        default: 'h-11 px-5 has-[>svg]:px-4',
+        sm: 'h-9 px-3.5 has-[>svg]:px-3',
+        lg: 'h-12 px-7 text-[0.95rem] has-[>svg]:px-6',
         icon: 'size-10',
       },
     },

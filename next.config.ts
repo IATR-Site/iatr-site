@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
     ],
     qualities: [100],
     remotePatterns: [
+      // YouTube video thumbnails on the Videos page and cards.
+      { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' },
       ...[NEXT_PUBLIC_SERVER_URL /* 'https://example.com' */].map((item) => {
         const url = new URL(item)
 

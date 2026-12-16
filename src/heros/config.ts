@@ -24,19 +24,28 @@ export const hero: Field = {
           value: 'none',
         },
         {
-          label: 'High Impact',
+          label: 'Home page (large navy banner with photo)',
           value: 'highImpact',
         },
         {
-          label: 'Medium Impact',
+          label: 'Page header with photo',
           value: 'mediumImpact',
         },
         {
-          label: 'Low Impact',
+          label: 'Simple page header',
           value: 'lowImpact',
         },
       ],
       required: true,
+    },
+    {
+      name: 'eyebrow',
+      label: 'Small label above the headline',
+      type: 'text',
+      admin: {
+        condition: (_, { type } = {}) => type !== 'none',
+        placeholder: 'International Association of Transportation Regulators',
+      },
     },
     {
       name: 'richText',

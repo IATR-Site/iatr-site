@@ -186,6 +186,7 @@ export interface Page {
   title: string;
   hero: {
     type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
+    eyebrow?: string | null;
     richText?: {
       root: {
         type: string;
@@ -227,7 +228,21 @@ export interface Page {
       | null;
     media?: (number | null) | Media;
   };
-  layout: (CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock)[];
+  layout: (
+    | SplitIntroBlock
+    | StatsBlock
+    | FeatureGridBlock
+    | EventSpotlightBlock
+    | LatestUpdatesBlock
+    | MembershipTiersBlock
+    | PeopleGridBlock
+    | CommitteesListBlock
+    | ContentBlock
+    | MediaBlock
+    | CallToActionBlock
+    | FormBlock
+    | ArchiveBlock
+  )[];
   meta?: {
     title?: string | null;
     /**
@@ -325,6 +340,8 @@ export interface Media {
     };
     [k: string]: unknown;
   } | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -435,6 +452,8 @@ export interface FolderInterface {
 export interface Document {
   id: number;
   title: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -506,10 +525,19 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock".
+ * via the `definition` "SplitIntroBlock".
  */
-export interface CallToActionBlock {
-  richText?: {
+export interface SplitIntroBlock {
+  eyebrow?: string | null;
+  /**
+   * Alternate backgrounds between sections to separate them.
+   */
+  tone?: ('white' | 'mist' | 'navy') | null;
+  /**
+   * Large statement on the left.
+   */
+  heading: string;
+  body?: {
     root: {
       type: string;
       children: {
@@ -524,33 +552,326 @@ export interface CallToActionBlock {
     };
     [k: string]: unknown;
   } | null;
-  links?:
+  cta?: {
+    label?: string | null;
+    url?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'splitIntro';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock".
+ */
+export interface StatsBlock {
+  eyebrow?: string | null;
+  heading?: string | null;
+  intro?: string | null;
+  /**
+   * Alternate backgrounds between sections to separate them.
+   */
+  tone?: ('white' | 'mist' | 'navy') | null;
+  /**
+   * Use real, checkable figures (e.g. "40th" Annual Conference).
+   */
+  items?:
     | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-          /**
-           * Choose how the link should be rendered.
-           */
-          appearance?: ('default' | 'outline') | null;
-        };
+        value: string;
+        label: string;
+        description?: string | null;
         id?: string | null;
       }[]
     | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'cta';
+  blockType: 'stats';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeatureGridBlock".
+ */
+export interface FeatureGridBlock {
+  eyebrow?: string | null;
+  heading?: string | null;
+  intro?: string | null;
+  style?: ('cards' | 'tiles') | null;
+  columns?: ('2' | '3' | '4') | null;
+  /**
+   * Alternate backgrounds between sections to separate them.
+   */
+  tone?: ('white' | 'mist' | 'navy') | null;
+  items?:
+    | {
+        icon?:
+          | (
+              | 'taxi'
+              | 'car'
+              | 'rideshare'
+              | 'bus'
+              | 'rail'
+              | 'bike'
+              | 'accessible'
+              | 'robot'
+              | 'delivery'
+              | 'drone'
+              | 'shield'
+              | 'scale'
+              | 'landmark'
+              | 'globe'
+              | 'network'
+              | 'users'
+              | 'handshake'
+              | 'lightbulb'
+              | 'megaphone'
+              | 'file'
+              | 'calendar'
+              | 'education'
+              | 'map'
+              | 'building'
+            )
+          | null;
+        title: string;
+        text?: string | null;
+        link?: {
+          label?: string | null;
+          url?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  cta?: {
+    label?: string | null;
+    url?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'featureGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EventSpotlightBlock".
+ */
+export interface EventSpotlightBlock {
+  eyebrow?: string | null;
+  /**
+   * Alternate backgrounds between sections to separate them.
+   */
+  tone?: ('white' | 'mist' | 'navy') | null;
+  /**
+   * Leave empty to automatically show the next upcoming Annual Conference (or the next event of any type).
+   */
+  event?: (number | null) | Event;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'eventSpotlight';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  title: string;
+  eventType: 'conference' | 'committee-meeting' | 'webinar' | 'hackathon' | 'other';
+  startDate: string;
+  endDate?: string | null;
+  /**
+   * Short description shown on event cards.
+   */
+  summary: string;
+  heroImage?: (number | null) | Media;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  location?: {
+    format?: ('in-person' | 'virtual' | 'hybrid') | null;
+    venue?: string | null;
+    /**
+     * e.g. "Nashville, TN"
+     */
+    city?: string | null;
+    address?: string | null;
+    /**
+     * Zoom/Teams link. Only shown to visitors if you want it public.
+     */
+    virtualLink?: string | null;
+  };
+  agenda?:
+    | {
+        startsAt?: string | null;
+        title: string;
+        description?: string | null;
+        speakers?: (number | Person)[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  agendaPdf?: (number | null) | Document;
+  registration?: {
+    status?: ('none' | 'soon' | 'open' | 'closed') | null;
+    /**
+     * Temporary until online registration is built into the site.
+     */
+    url?: string | null;
+    pricing?:
+      | {
+          label: string;
+          /**
+           * USD
+           */
+          price?: number | null;
+          deadline?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
+   * Sponsor logos
+   */
+  sponsors?: (number | Media)[] | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Leadership, advisory board, committee chairs and speakers.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "people".
+ */
+export interface Person {
+  id: number;
+  name: string;
+  position?: string | null;
+  organization?: string | null;
+  photo?: (number | null) | Media;
+  bio?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  groups?: ('leadership' | 'advisory-board' | 'board')[] | null;
+  /**
+   * Lower numbers are listed first.
+   */
+  sortOrder?: number | null;
+  linkedin?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LatestUpdatesBlock".
+ */
+export interface LatestUpdatesBlock {
+  eyebrow?: string | null;
+  heading?: string | null;
+  intro?: string | null;
+  /**
+   * Each one becomes a tab.
+   */
+  sources?: ('reports' | 'posts' | 'videos')[] | null;
+  limit?: number | null;
+  /**
+   * Alternate backgrounds between sections to separate them.
+   */
+  tone?: ('white' | 'mist' | 'navy') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'latestUpdates';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MembershipTiersBlock".
+ */
+export interface MembershipTiersBlock {
+  eyebrow?: string | null;
+  heading?: string | null;
+  intro?: string | null;
+  /**
+   * Alternate backgrounds between sections to separate them.
+   */
+  tone?: ('white' | 'mist' | 'navy') | null;
+  /**
+   * Tier names and prices come from Membership → Membership Tiers automatically.
+   */
+  benefits?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  cta?: {
+    label?: string | null;
+    url?: string | null;
+  };
+  note?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'membershipTiers';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PeopleGridBlock".
+ */
+export interface PeopleGridBlock {
+  eyebrow?: string | null;
+  heading?: string | null;
+  intro?: string | null;
+  /**
+   * Manage people under Organization → People.
+   */
+  group: 'leadership' | 'advisory-board' | 'board';
+  /**
+   * Alternate backgrounds between sections to separate them.
+   */
+  tone?: ('white' | 'mist' | 'navy') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'peopleGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CommitteesListBlock".
+ */
+export interface CommitteesListBlock {
+  eyebrow?: string | null;
+  heading?: string | null;
+  intro?: string | null;
+  /**
+   * Alternate backgrounds between sections to separate them.
+   */
+  tone?: ('white' | 'mist' | 'navy') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'committeesList';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -614,10 +935,10 @@ export interface MediaBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ArchiveBlock".
+ * via the `definition` "CallToActionBlock".
  */
-export interface ArchiveBlock {
-  introContent?: {
+export interface CallToActionBlock {
+  richText?: {
     root: {
       type: string;
       children: {
@@ -632,19 +953,33 @@ export interface ArchiveBlock {
     };
     [k: string]: unknown;
   } | null;
-  populateBy?: ('collection' | 'selection') | null;
-  relationTo?: 'posts' | null;
-  categories?: (number | Category)[] | null;
-  limit?: number | null;
-  selectedDocs?:
+  links?:
     | {
-        relationTo: 'posts';
-        value: number | Post;
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+        };
+        id?: string | null;
       }[]
     | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'archive';
+  blockType: 'cta';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -840,6 +1175,40 @@ export interface Form {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArchiveBlock".
+ */
+export interface ArchiveBlock {
+  introContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  populateBy?: ('collection' | 'selection') | null;
+  relationTo?: 'posts' | null;
+  categories?: (number | Category)[] | null;
+  limit?: number | null;
+  selectedDocs?:
+    | {
+        relationTo: 'posts';
+        value: number | Post;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'archive';
+}
+/**
  * IATR research reports and white papers shown in the Reports Library.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -892,126 +1261,6 @@ export interface Report {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "events".
- */
-export interface Event {
-  id: number;
-  title: string;
-  eventType: 'conference' | 'committee-meeting' | 'webinar' | 'hackathon' | 'other';
-  startDate: string;
-  endDate?: string | null;
-  /**
-   * Short description shown on event cards.
-   */
-  summary: string;
-  heroImage?: (number | null) | Media;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  location?: {
-    format?: ('in-person' | 'virtual' | 'hybrid') | null;
-    venue?: string | null;
-    /**
-     * e.g. "Nashville, TN"
-     */
-    city?: string | null;
-    address?: string | null;
-    /**
-     * Zoom/Teams link. Only shown to visitors if you want it public.
-     */
-    virtualLink?: string | null;
-  };
-  agenda?:
-    | {
-        startsAt?: string | null;
-        title: string;
-        description?: string | null;
-        speakers?: (number | Person)[] | null;
-        id?: string | null;
-      }[]
-    | null;
-  agendaPdf?: (number | null) | Document;
-  registration?: {
-    status?: ('none' | 'soon' | 'open' | 'closed') | null;
-    /**
-     * Temporary until online registration is built into the site.
-     */
-    url?: string | null;
-    pricing?:
-      | {
-          label: string;
-          /**
-           * USD
-           */
-          price?: number | null;
-          deadline?: string | null;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  /**
-   * Sponsor logos
-   */
-  sponsors?: (number | Media)[] | null;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * Leadership, advisory board, committee chairs and speakers.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "people".
- */
-export interface Person {
-  id: number;
-  name: string;
-  position?: string | null;
-  organization?: string | null;
-  photo?: (number | null) | Media;
-  bio?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  groups?: ('leadership' | 'advisory-board' | 'board')[] | null;
-  /**
-   * Lower numbers are listed first.
-   */
-  sortOrder?: number | null;
-  linkedin?: string | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * Paste a YouTube link. The video player and thumbnail are added automatically.
@@ -1546,6 +1795,7 @@ export interface PagesSelect<T extends boolean = true> {
     | T
     | {
         type?: T;
+        eyebrow?: T;
         richText?: T;
         links?:
           | T
@@ -1567,11 +1817,19 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        cta?: T | CallToActionBlockSelect<T>;
+        splitIntro?: T | SplitIntroBlockSelect<T>;
+        stats?: T | StatsBlockSelect<T>;
+        featureGrid?: T | FeatureGridBlockSelect<T>;
+        eventSpotlight?: T | EventSpotlightBlockSelect<T>;
+        latestUpdates?: T | LatestUpdatesBlockSelect<T>;
+        membershipTiers?: T | MembershipTiersBlockSelect<T>;
+        peopleGrid?: T | PeopleGridBlockSelect<T>;
+        committeesList?: T | CommitteesListBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
-        archive?: T | ArchiveBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
+        archive?: T | ArchiveBlockSelect<T>;
       };
   meta?:
     | T
@@ -1589,25 +1847,148 @@ export interface PagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock_select".
+ * via the `definition` "SplitIntroBlock_select".
  */
-export interface CallToActionBlockSelect<T extends boolean = true> {
-  richText?: T;
-  links?:
+export interface SplitIntroBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  tone?: T;
+  heading?: T;
+  body?: T;
+  cta?:
     | T
     | {
+        label?: T;
+        url?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock_select".
+ */
+export interface StatsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  tone?: T;
+  items?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        description?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeatureGridBlock_select".
+ */
+export interface FeatureGridBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  style?: T;
+  columns?: T;
+  tone?: T;
+  items?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
         link?:
           | T
           | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
               label?: T;
-              appearance?: T;
+              url?: T;
             };
         id?: T;
       };
+  cta?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EventSpotlightBlock_select".
+ */
+export interface EventSpotlightBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  tone?: T;
+  event?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LatestUpdatesBlock_select".
+ */
+export interface LatestUpdatesBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  sources?: T;
+  limit?: T;
+  tone?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MembershipTiersBlock_select".
+ */
+export interface MembershipTiersBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  tone?: T;
+  benefits?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  cta?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+      };
+  note?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PeopleGridBlock_select".
+ */
+export interface PeopleGridBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  group?: T;
+  tone?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CommitteesListBlock_select".
+ */
+export interface CommitteesListBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  tone?: T;
   id?: T;
   blockName?: T;
 }
@@ -1648,15 +2029,25 @@ export interface MediaBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ArchiveBlock_select".
+ * via the `definition` "CallToActionBlock_select".
  */
-export interface ArchiveBlockSelect<T extends boolean = true> {
-  introContent?: T;
-  populateBy?: T;
-  relationTo?: T;
-  categories?: T;
-  limit?: T;
-  selectedDocs?: T;
+export interface CallToActionBlockSelect<T extends boolean = true> {
+  richText?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+            };
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1668,6 +2059,20 @@ export interface FormBlockSelect<T extends boolean = true> {
   form?: T;
   enableIntro?: T;
   introContent?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArchiveBlock_select".
+ */
+export interface ArchiveBlockSelect<T extends boolean = true> {
+  introContent?: T;
+  populateBy?: T;
+  relationTo?: T;
+  categories?: T;
+  limit?: T;
+  selectedDocs?: T;
   id?: T;
   blockName?: T;
 }
@@ -1889,6 +2294,8 @@ export interface ScholarshipApplicationsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  prefix?: T;
+  _objectKey?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1982,6 +2389,8 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface DocumentsSelect<T extends boolean = true> {
   title?: T;
+  prefix?: T;
+  _objectKey?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2406,12 +2815,71 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
+ * The menu at the top of every page. Each top-level item can open a drop-down of sub-pages.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header".
  */
 export interface Header {
   id: number;
   navItems?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+        };
+        /**
+         * Optional. If added, hovering the menu item opens these links.
+         */
+        children?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null);
+                url?: string | null;
+                label: string;
+              };
+              /**
+               * Short line shown under the link, e.g. "Leadership, board and committees".
+               */
+              description?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The gold button at the right of the menu (e.g. "Become a Member").
+   */
+  cta?: {
+    label?: string | null;
+    url?: string | null;
+  };
+  /**
+   * Small links in the dark strip above the menu (e.g. Newsletter, Contact).
+   */
+  utilityLinks?:
     | {
         link: {
           type?: ('reference' | 'custom') | null;
@@ -2435,28 +2903,40 @@ export interface Header {
   createdAt?: string | null;
 }
 /**
+ * The dark footer at the bottom of every page. Address, email and social links come from Site Settings.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "footer".
  */
 export interface Footer {
   id: number;
-  navItems?:
+  /**
+   * One or two sentences under the logo.
+   */
+  blurb?: string | null;
+  columns?:
     | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-        };
+        heading: string;
+        links?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null);
+                url?: string | null;
+                label: string;
+              };
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -2513,6 +2993,41 @@ export interface HeaderSelect<T extends boolean = true> {
               url?: T;
               label?: T;
             };
+        children?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              description?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  cta?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+      };
+  utilityLinks?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
         id?: T;
       };
   updatedAt?: T;
@@ -2524,17 +3039,24 @@ export interface HeaderSelect<T extends boolean = true> {
  * via the `definition` "footer_select".
  */
 export interface FooterSelect<T extends boolean = true> {
-  navItems?:
+  blurb?: T;
+  columns?:
     | T
     | {
-        link?:
+        heading?: T;
+        links?:
           | T
           | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              id?: T;
             };
         id?: T;
       };

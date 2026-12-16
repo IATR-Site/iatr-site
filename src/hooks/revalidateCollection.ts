@@ -5,7 +5,10 @@ import { revalidatePath } from 'next/cache'
 /**
  * Refreshes the cached public pages for a collection after an editor saves,
  * so published changes appear on the site within seconds.
- *   basePath '/reports' -> revalidates '/reports', '/reports/<slug>' and the homepage
+ *   basePath '/reports' -> revalidates '/reports', '/reports/<slug>' and every page
+ * (records also appear in page blocks such as "Latest updates", "Event spotlight",
+ * "People" and "Membership tiers", which can sit on any page; the site is small,
+ * so refreshing the whole layout is cheap and never leaves a stale block).
  */
 export const revalidateCollection =
   (basePath: string): CollectionAfterChangeHook =>
@@ -21,7 +24,7 @@ export const revalidateCollection =
     if (wasOrIsPublished) {
       payload.logger.info(`Revalidating ${basePath}`)
       revalidatePath(basePath)
-      revalidatePath('/')
+      revalidatePath('/', 'layout')
       if (doc?.slug) revalidatePath(`${basePath}/${doc.slug}`)
       if (previousDoc?.slug && previousDoc.slug !== doc?.slug) {
         revalidatePath(`${basePath}/${previousDoc.slug}`)
@@ -35,7 +38,7 @@ export const revalidateCollectionDelete =
   ({ doc, req: { context } }) => {
     if (context.disableRevalidate) return doc
     revalidatePath(basePath)
-    revalidatePath('/')
+    revalidatePath('/', 'layout')
     if (doc?.slug) revalidatePath(`${basePath}/${doc.slug}`)
     return doc
   }

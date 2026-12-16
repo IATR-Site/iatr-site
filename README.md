@@ -100,13 +100,23 @@ After any schema change, also run `pnpm generate:types` (updates `src/payload-ty
 
 1. **Supabase**
    - Project → **Connect** → copy the **Transaction pooler** connection string → `DATABASE_URL`
-   - **Storage** → create a bucket named `uploads` (public)
-   - **Storage → S3 Configuration** → create access keys → `S3_*` variables
+   - **Storage** → create a bucket named `uploads`, **private** (Payload serves files through its own access checks, so the bucket never needs to be public)
+   - **Storage → S3 Configuration** → copy the endpoint and region, and create access keys → `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`
+   - Files uploaded on a laptop before storage was configured live in `public/media` and `public/documents` (not in git). Copy them to the bucket once, with the `S3_*` values in `.env`:
+     `pnpm tsx scripts/sync-uploads-to-storage.ts` (dry run), then add `--upload`
 2. **Vercel**
-   - Import the GitHub repo (framework: Next.js; the build command is picked up from `vercel-build` automatically)
-   - Add every variable from `.env.example` under **Settings → Environment Variables**
-   - Set `NEXT_PUBLIC_SERVER_URL` to the deployed URL
-3. Deploy, open `/admin`, and create the first Admin account.
+   - Import the GitHub repo (framework: Next.js; the build command is picked up from `vercel-build` automatically, which applies database migrations first)
+   - Add every variable from `.env.example` under **Settings → Environment Variables** (leave `ALLOW_SEED` unset)
+   - Set `NEXT_PUBLIC_SERVER_URL` to the deployed URL, e.g. `https://iatr-site.vercel.app`
+   - Leave `ALLOW_INDEXING` unset until launch: until then every page tells search engines not to index the preview
+3. Deploy, open `/admin`, and create the first Admin account (skip if the database already has one).
+4. **Launch:** in Vercel → Domains, add `iatr.global`; at GoDaddy, change the DNS records to the values Vercel shows. Then set `ALLOW_INDEXING=true` and redeploy.
+
+### Importing content from the old site
+
+`scripts/import-iatr-content.ts` loads content extracted from the old WordPress site (pages, people, committees, events, reports, news, images, PDFs, menus). It is safe to re-run: records are matched and updated, not duplicated. Videos and membership prices are deliberately not imported.
+
+    pnpm payload run scripts/import-iatr-content.ts <folder with content.json and images/>
 
 ### Security notes
 

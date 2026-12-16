@@ -26,9 +26,13 @@ export const generateMeta = async (args: {
 
   const ogImage = getImageURL(doc?.meta?.image)
 
-  const title = doc?.meta?.title
-    ? doc?.meta?.title + ' | IATR'
-    : 'International Association of Transportation Regulators'
+  // The root layout's title template already appends " | IATR".
+  const siteName = 'International Association of Transportation Regulators (IATR)'
+  const isHome = doc?.slug === 'home'
+  const pageTitle = doc?.meta?.title || doc?.title
+  const ogTitle = isHome || !pageTitle ? siteName : `${pageTitle} | IATR`
+  const isPost = Boolean(doc && 'content' in doc)
+  const path = !doc?.slug || isHome ? '/' : `${isPost ? '/posts' : ''}/${doc.slug}`
 
   return {
     description: doc?.meta?.description,
@@ -41,9 +45,9 @@ export const generateMeta = async (args: {
             },
           ]
         : undefined,
-      title,
-      url: Array.isArray(doc?.slug) ? doc?.slug.join('/') : '/',
+      title: ogTitle,
+      url: path,
     }),
-    title,
+    title: isHome || !pageTitle ? { absolute: siteName } : pageTitle,
   }
 }

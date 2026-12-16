@@ -1,14 +1,10 @@
 import React from 'react'
 
 import { HeaderThemeProvider } from './HeaderTheme'
-import { ThemeProvider } from './Theme'
 
+// The site is light-theme only, so there is no colour-scheme provider here.
 export const Providers: React.FC<{
   children: React.ReactNode
 }> = ({ children }) => {
-  return (
-    <ThemeProvider>
-      <HeaderThemeProvider>{children}</HeaderThemeProvider>
-    </ThemeProvider>
-  )
+  return <HeaderThemeProvider>{children}</HeaderThemeProvider>
 }

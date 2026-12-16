@@ -1,29 +1,24 @@
-import clsx from 'clsx'
+import { cn } from '@/utilities/ui'
+import Image from 'next/image'
 import React from 'react'
+
+import logoOnDark from '../../../public/brand/iatr-logo-on-dark.png'
+import logo from '../../../public/brand/iatr-logo.png'
 
 interface Props {
   className?: string
-  loading?: 'lazy' | 'eager'
-  priority?: 'auto' | 'high' | 'low'
+  /** `onDark` swaps the black lettering for white, keeping the gold road. */
+  variant?: 'default' | 'onDark'
+  priority?: boolean
 }
 
-export const Logo = (props: Props) => {
-  const { loading: loadingFromProps, priority: priorityFromProps, className } = props
-
-  const loading = loadingFromProps || 'lazy'
-  const priority = priorityFromProps || 'low'
-
-  return (
-    /* eslint-disable @next/next/no-img-element */
-    <img
-      alt="Payload Logo"
-      width={193}
-      height={34}
-      loading={loading}
-      fetchPriority={priority}
-      decoding="async"
-      className={clsx('max-w-[9.375rem] w-full h-[34px]', className)}
-      src="https://raw.githubusercontent.com/payloadcms/payload/3.x/packages/ui/src/assets/payload-logo-light.svg"
-    />
-  )
-}
+export const Logo: React.FC<Props> = ({ className, variant = 'default', priority = false }) => (
+  <Image
+    alt="International Association of Transportation Regulators"
+    className={cn('h-12 w-auto', className)}
+    priority={priority}
+    sizes="200px"
+    src={variant === 'onDark' ? logoOnDark : logo}
+    unoptimized
+  />
+)
